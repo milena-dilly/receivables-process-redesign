@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receivables Process Redesign · Business Analysis Case Study · Milena Dilly</title>
+<meta name="description" content="Business analysis case study: redesigning the receivables and credit process of a regional distributor, from discovery to rollout and results.">
+<script src="assets/d3.min.js"></script>
+<style>
+:root{
+  --bg:#040b26;--panel:rgba(12,26,74,.72);--panel2:rgba(16,34,96,.55);--line:rgba(118,146,255,.16);--line2:rgba(118,146,255,.28);
+  --blue:#2f6bff;--blue2:#0d3fb8;--red:#e3262d;--red2:#ff5a5f;--green:#30c27b;--yellow:#f6c61a;
+  --txt:#eef2ff;--mut:#93a0cc;--mut2:#6673a3;
+  --font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(1200px 600px at 85% -10%,rgba(47,107,255,.28),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(227,38,45,.14),transparent 60%),var(--bg);min-height:100vh}
+a{color:#8fb0ff}
+.wrap{max-width:1440px;margin:0 auto;padding:22px 26px 40px}
+/* header */
+.top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 20px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(90deg,rgba(13,63,184,.55),rgba(12,26,74,.6) 55%,rgba(227,38,45,.18));box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.mono{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,var(--red),#a80f15);font-weight:800;font-size:24px;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.12) inset,0 6px 18px rgba(227,38,45,.45)}
+.ttl h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.01em}
+.ttl p{margin:3px 0 0;color:var(--mut);font-size:13px}
+.right{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.chip{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#cfd8ff;border:1px solid var(--line2);border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.04)}
+.chip b{color:var(--yellow);font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden;background:rgba(0,0,0,.2)}
+.seg button{background:none;border:0;color:var(--mut);font:600 12px var(--font);padding:8px 12px;cursor:pointer}
+.seg button.on{color:#fff;background:linear-gradient(180deg,rgba(47,107,255,.5),rgba(47,107,255,.25));box-shadow:inset 0 -2px 0 var(--blue)}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:16px 0}
+.kpi{position:relative;padding:14px 16px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent,var(--blue))}
+.kpi .l{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.kpi .v{display:flex;align-items:baseline;gap:8px;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .from{color:var(--mut2);font-size:17px;text-decoration:line-through;text-decoration-color:rgba(227,38,45,.7)}
+.kpi .arrow{color:var(--mut2);font-size:14px}
+.kpi .to{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.kpi .s{font-size:12px;color:var(--mut);margin-top:2px}
+.kpi .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;margin-left:4px}
+.good{color:#062c19;background:var(--green)}.warn{color:#3a2c00;background:var(--yellow)}
+.kpi svg{display:block;margin-top:6px}
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.card{grid-column:span var(--span,12);border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px 12px;position:relative;min-width:0}
+.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}
+.hd h2{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#dfe5ff;font-weight:700}
+.hd .tag{font-size:11px;color:var(--mut)}
+.sub{font-size:12px;color:var(--mut);margin:0 0 6px}
+.chart{position:relative;width:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.tick text,.axl{fill:var(--mut);font-size:11px;font-family:var(--font)}
+.tick line{stroke:rgba(118,146,255,.1)}.domain{display:none}
+.tip{position:fixed;z-index:20;pointer-events:none;background:rgba(5,12,40,.96);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .12s;min-width:150px}
+.tip b{display:block;font-size:12.5px;margin-bottom:2px}.tip span{color:var(--mut)}
+/* funnel */
+.fun{display:flex;flex-direction:column;gap:9px;margin-top:8px}
+.frow{cursor:pointer}
+.frow .fl{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px}
+.frow .fl b{font-variant-numeric:tabular-nums}
+.frow .ft{height:12px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+.frow .ff{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--blue2),var(--blue));box-shadow:0 0 12px rgba(47,107,255,.5)}
+.frow.sel .ff{background:linear-gradient(90deg,#a80f15,var(--red));box-shadow:0 0 12px rgba(227,38,45,.55)}
+.fdesc{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:12.5px;line-height:1.55;color:#d6dcf7;min-height:64px}
+/* adoption */
+.mini{display:flex;gap:16px;margin-top:8px}
+.mini div{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
+.mini .n{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.mini .k{font-size:11px;color:var(--mut)}
+/* process */
+.proc{display:grid;grid-template-columns:120px 1fr;gap:12px 14px;align-items:center;margin-top:6px}
+.plab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.steps{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.st{padding:8px 11px;border-radius:9px;font-size:12.5px;border:1px solid var(--line2);background:rgba(255,255,255,.04)}
+.st small{display:block;color:var(--mut);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.st.bad{border-color:rgba(227,38,45,.45);background:rgba(227,38,45,.1)}
+.st.ok{border-color:rgba(47,107,255,.5);background:rgba(47,107,255,.12)}
+.st.win{border-color:rgba(48,194,123,.55);background:rgba(48,194,123,.12)}
+.arr{color:var(--mut2)}
+/* report */
+.report{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:14px}
+.rep{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:22px 26px;line-height:1.65;font-size:14.5px;color:#dfe5ff}
+.rep h2{font-size:22px;margin:0 0 4px;color:#fff}
+.rep .lead{color:var(--mut);margin:0 0 16px}
+.rep h3{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--red2);margin:22px 0 6px}
+.rep p{margin:0 0 10px}.rep ul{margin:0 0 10px;padding-left:20px}.rep li{margin:3px 0}
+.rep blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid var(--red);background:rgba(227,38,45,.08);border-radius:0 8px 8px 0;color:#f3f5ff;font-style:italic}
+.side{display:flex;flex-direction:column;gap:14px}
+.box{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px 18px;font-size:13px;line-height:1.6}
+.box h3{margin:0 0 8px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#dfe5ff}
+.box dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0}.box dt{color:var(--mut)}.box dd{margin:0;font-weight:600}
+.box ul{margin:0;padding-left:18px}.box li{margin:3px 0}
+.note{margin-top:16px;font-size:11.5px;color:var(--mut2);line-height:1.6;border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:1150px){.kpis{grid-template-columns:repeat(2,1fr)}.card{grid-column:span 12}.report{grid-template-columns:1fr}}
+@media (max-width:600px){.wrap{padding:14px}.kpis{grid-template-columns:1fr}.proc{grid-template-columns:1fr}.ttl h1{font-size:18px}}
+@media print{body{background:var(--bg)}.seg{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="mono">D</div>
+    <div class="ttl">
+      <h1>Receivables Process Redesign</h1>
+      <p>Business Analysis case study · Regional distributor of electrical, hardware &amp; plumbing supplies (B2B &amp; B2C) · Milena Dilly</p>
+    </div>
+    <div class="right">
+      <div class="seg" role="group" aria-label="Highlight a phase">
+        <button data-ph="All" class="on">All</button><button data-ph="Baseline">Baseline</button><button data-ph="Rollout">Rollout</button><button data-ph="New process">New process</button>
+      </div>
+      <span class="chip"><b>●</b> Illustrative data · real outcomes</span>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid">
+    <div class="card" style="--span:8">
+      <div class="hd"><h2>Unsecured credit as a share of sales</h2><span class="tag">Monthly · % of revenue sold on tab, with no limit or guarantee</span></div>
+      <div class="chart" id="c-share"></div>
+      <div class="legend"><span><i style="background:rgba(255,255,255,.18)"></i>Baseline</span><span><i style="background:rgba(47,107,255,.55)"></i>Gradual rollout (~12 months)</span><span><i style="background:rgba(48,194,123,.6)"></i>New process</span></div>
+    </div>
+    <div class="card" style="--span:4">
+      <div class="hd"><h2>Where overdue invoices get resolved</h2><span class="tag">New process</span></div>
+      <p class="sub">Share of overdue invoices settled at each escalation step. Click a step.</p>
+      <div class="fun" id="c-funnel"></div>
+      <div class="fdesc" id="fdesc"></div>
+    </div>
+
+    <div class="card" style="--span:6">
+      <div class="hd"><h2>Revenue vs. bad-debt write-offs</h2><span class="tag">R$ · monthly</span></div>
+      <div class="chart" id="c-rev"></div>
+      <div class="legend"><span><i style="background:var(--blue)"></i>Revenue</span><span><i style="background:var(--red)"></i>Bad debt written off (right axis)</span><span><i style="background:var(--yellow)"></i>Average revenue per phase</span></div>
+    </div>
+    <div class="card" style="--span:3">
+      <div class="hd"><h2>Overdue balance</h2><span class="tag">&gt;30 days · R$</span></div>
+      <div class="chart" id="c-over"></div>
+    </div>
+    <div class="card" style="--span:3">
+      <div class="hd"><h2>Policy adoption</h2><span class="tag">% of credit sales on new rules</span></div>
+      <div class="chart" id="c-adopt"></div>
+      <div class="mini" id="mini"></div>
+    </div>
+
+    <div class="card" style="--span:12">
+      <div class="hd"><h2>The process, before and after</h2><span class="tag">Simplified · full maps in the repository</span></div>
+      <div class="proc">
+        <div class="plab" style="color:var(--red2)">Before</div>
+        <div class="steps">
+          <div class="st bad"><small>Sale</small>Customer buys on tab</div><span class="arr">→</span>
+          <div class="st bad"><small>Credit</small>No limit, no check</div><span class="arr">→</span>
+          <div class="st bad"><small>Follow-up</small>Informal, when someone remembers</div><span class="arr">→</span>
+          <div class="st bad"><small>Outcome</small>Late payment or write-off</div>
+        </div>
+        <div class="plab" style="color:#8fb0ff">After</div>
+        <div class="steps">
+          <div class="st ok"><small>Sale</small>Credit check &amp; approved limit</div><span class="arr">→</span>
+          <div class="st ok"><small>Terms</small>30-day term, recorded</div><span class="arr">→</span>
+          <div class="st ok"><small>D+1</small>Automatic reminder</div><span class="arr">→</span>
+          <div class="st ok"><small>D+10</small>Phone call</div><span class="arr">→</span>
+          <div class="st ok"><small>D+20</small>Formal notice</div><span class="arr">→</span>
+          <div class="st ok"><small>D+30</small>Extrajudicial notice</div><span class="arr">→</span>
+          <div class="st win"><small>Outcome</small>Paid, or credit blocked</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="report">
+    <article class="rep">
+      <h2>From "everyone buys on tab" to zero unsecured credit</h2>
+      <p class="lead">How a small regional distributor stopped losing money to informal credit without losing its revenue base.</p>
+
+      <h3>Context</h3>
+      <p>The company is a family-run distributor of electrical, hardware and plumbing supplies in a small town in southern Brazil, serving end consumers, trade professionals (electricians, plumbers, builders) and some of the largest companies in the region. Credit was informal: regular customers bought on tab: a running store tab with no limit, no guarantee and no fixed due date.</p>
+
+      <h3>The problem</h3>
+      <ul>
+        <li>About 30% of sales were made on unsecured credit.</li>
+        <li>Collection depended on memory and goodwill: there was no rule for when to call, what to send or when to stop selling.</li>
+        <li>Late payments tied up cash, and a single customer default cost the company R$25,000.</li>
+      </ul>
+
+      <h3>My role</h3>
+      <p>As head of operations, I owned the change end to end: discovery with every area, the new business rules, the legal side of collections, the rollout plan and the training of the team.</p>
+
+      <h3>Approach</h3>
+      <ul>
+        <li><b>Discovery:</b> mapped how credit really worked at the counter, in sales and in finance, and listed every customer on a tab with balance and payment history.</li>
+        <li><b>Business rules:</b> credit check and approved limit per customer, 30-day terms, a three-step collection cadence and escalation to an extrajudicial legal notice, with credit blocked until payment.</li>
+        <li><b>Gradual rollout (~12 months):</b> new customers first, then limits for existing tabs, then the full policy for everyone, so the team and the customers had time to adapt.</li>
+        <li><b>Change management:</b> almost everyone resisted at first.</li>
+      </ul>
+      <blockquote>In a small company in a small town, it is hard to accept that sometimes it is better to lose a customer than to take a default. Most of the work was helping the team believe that.</blockquote>
+
+      <h3>Results</h3>
+      <ul>
+        <li>Unsecured credit sales went from ~30% to <b>0%</b>.</li>
+        <li>No new defaults like the R$25k loss.</li>
+        <li>A few customers stopped buying, but <b>average revenue did not fall</b>.</li>
+        <li>Cash flow became predictable: every credit sale now has a limit, a due date and a defined next step.</li>
+      </ul>
+
+      <h3>What I would do differently</h3>
+      <p>Measure the baseline from day one. Much of the "before" picture had to be rebuilt from records afterwards. I would also involve the sales team in writing the rules earlier, which is what eventually turned resistance into ownership.</p>
+
+      <div class="note"><b>About the data.</b> The outcomes above are real: ~30% unsecured credit before, one R$25k default, a gradual ~12-month rollout, a few customers lost and stable average revenue. To protect the company, the monthly series in the charts are illustrative values built around those outcomes, not the company's actual books.</div>
+    </article>
+    <aside class="side">
+      <div class="box">
+        <h3>Case facts</h3>
+        <dl>
+          <dt>Industry</dt><dd>Wholesale &amp; retail distribution</dd>
+          <dt>Scope</dt><dd>Sales, finance, legal</dd>
+          <dt>Duration</dt><dd>~12-month rollout</dd>
+          <dt>My role</dt><dd>Business analysis, process design, rollout</dd>
+          <dt>Tools</dt><dd>ERP, spreadsheets · prototype in Python</dd>
+        </dl>
+      </div>
+      <div class="box">
+        <h3>BA artifacts in the repository</h3>
+        <ul>
+          <li><a href="https://github.com/milena-dilly/receivables-process-redesign/blob/main/analysis/01-stakeholders.md">Stakeholder map</a></li>
+          <li><a href="https://github.com/milena-dilly/receivables-process-redesign/blob/main/analysis/02-process-maps.md">As-is and to-be process maps</a></li>
+          <li><a href="https://github.com/milena-dilly/receivables-process-redesign/blob/main/requirements/BRD.md">Business requirements (BRD)</a></li>
+          <li><a href="https://github.com/milena-dilly/receivables-process-redesign/blob/main/requirements/user-stories.md">User stories &amp; acceptance criteria</a></li>
+          <li><a href="https://github.com/milena-dilly/receivables-process-redesign/blob/main/requirements/traceability-matrix.md">Traceability matrix</a></li>
+          <li><a href="https://github.com/milena-dilly/receivables-process-redesign/blob/main/testing/uat-plan.md">UAT plan</a></li>
+          <li><a href="https://github.com/milena-dilly/receivables-process-redesign/tree/main/prototype">Collections engine prototype (Python)</a></li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Contact</h3>
+        <p style="margin:0">Milena Dilly · Business Analyst<br><a href="https://www.linkedin.com/in/dillymilena">linkedin.com/in/dillymilena</a><br><a href="https://github.com/milena-dilly">github.com/milena-dilly</a></p>
+      </div>
+    </aside>
+  </section>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const DATA = {"monthly":[{"month":1,"label":"M1","phase":"Baseline","revenue":240300.0,"unsecured_share":29.5,"overdue_balance":66300.0,"bad_debt":1000.0,"active_accounts":148,"dso_days":52.1,"policy_adoption":0},{"month":2,"label":"M2","phase":"Baseline","revenue":247300.0,"unsecured_share":29.2,"overdue_balance":64700.0,"bad_debt":900.0,"active_accounts":148,"dso_days":51.8,"policy_adoption":0},{"month":3,"label":"M3","phase":"Baseline","revenue":247400.0,"unsecured_share":29.3,"overdue_balance":64200.0,"bad_debt":3000.0,"active_accounts":148,"dso_days":50.9,"policy_adoption":0},{"month":4,"label":"M4","phase":"Baseline","revenue":255100.0,"unsecured_share":30.9,"overdue_balance":71000.0,"bad_debt":25000,"active_accounts":148,"dso_days":52.2,"policy_adoption":0},{"month":5,"label":"M5","phase":"Baseline","revenue":260300.0,"unsecured_share":31.9,"overdue_balance":65500.0,"bad_debt":3300.0,"active_accounts":148,"dso_days":51.4,"policy_adoption":0},{"month":6,"label":"M6","phase":"Baseline","revenue":253400.0,"unsecured_share":29.4,"overdue_balance":63400.0,"bad_debt":2900.0,"active_accounts":148,"dso_days":51.0,"policy_adoption":0},{"month":7,"label":"M7","phase":"Rollout","revenue":260500.0,"unsecured_share":27.4,"overdue_balance":60900.0,"bad_debt":2100.0,"active_accounts":147,"dso_days":48.6,"policy_adoption":12},{"month":8,"label":"M8","phase":"Rollout","revenue":246600.0,"unsecured_share":24.7,"overdue_balance":56900.0,"bad_debt":1400.0,"active_accounts":147,"dso_days":48.1,"policy_adoption":23},{"month":9,"label":"M9","phase":"Rollout","revenue":242200.0,"unsecured_share":22.1,"overdue_balance":55000.0,"bad_debt":1100.0,"active_accounts":146,"dso_days":46.0,"policy_adoption":31},{"month":10,"label":"M10","phase":"Rollout","revenue":248800.0,"unsecured_share":19.3,"overdue_balance":47100.0,"bad_debt":2200.0,"active_accounts":145,"dso_days":42.5,"policy_adoption":39},{"month":11,"label":"M11","phase":"Rollout","revenue":244800.0,"unsecured_share":15.4,"overdue_balance":42600.0,"bad_debt":500.0,"active_accounts":145,"dso_days":42.1,"policy_adoption":49},{"month":12,"label":"M12","phase":"Rollout","revenue":243000.0,"unsecured_share":14.3,"overdue_balance":39300.0,"bad_debt":1300.0,"active_accounts":144,"dso_days":39.8,"policy_adoption":55},{"month":13,"label":"M13","phase":"Rollout","revenue":245300.0,"unsecured_share":11.6,"overdue_balance":40200.0,"bad_debt":800.0,"active_accounts":143,"dso_days":37.9,"policy_adoption":60},{"month":14,"label":"M14","phase":"Rollout","revenue":256600.0,"unsecured_share":8.8,"overdue_balance":36000.0,"bad_debt":900.0,"active_accounts":143,"dso_days":34.7,"policy_adoption":70},{"month":15,"label":"M15","phase":"Rollout","revenue":262300.0,"unsecured_share":5.1,"overdue_balance":25900.0,"bad_debt":200.0,"active_accounts":142,"dso_days":32.1,"policy_adoption":76},{"month":16,"label":"M16","phase":"Rollout","revenue":269100.0,"unsecured_share":3.1,"overdue_balance":20900.0,"bad_debt":200.0,"active_accounts":141,"dso_days":32.3,"policy_adoption":84},{"month":17,"label":"M17","phase":"Rollout","revenue":264000.0,"unsecured_share":1.8,"overdue_balance":24000.0,"bad_debt":200.0,"active_accounts":141,"dso_days":30.2,"policy_adoption":94},{"month":18,"label":"M18","phase":"Rollout","revenue":261600.0,"unsecured_share":0.0,"overdue_balance":21100.0,"bad_debt":0,"active_accounts":140,"dso_days":26.0,"policy_adoption":100},{"month":19,"label":"M19","phase":"New process","revenue":258300.0,"unsecured_share":0.0,"overdue_balance":15900.0,"bad_debt":0,"active_accounts":140,"dso_days":27.3,"policy_adoption":100},{"month":20,"label":"M20","phase":"New process","revenue":252600.0,"unsecured_share":0.0,"overdue_balance":14000.0,"bad_debt":0,"active_accounts":140,"dso_days":26.6,"policy_adoption":100},{"month":21,"label":"M21","phase":"New process","revenue":252400.0,"unsecured_share":0.0,"overdue_balance":21600.0,"bad_debt":0,"active_accounts":140,"dso_days":27.0,"policy_adoption":100},{"month":22,"label":"M22","phase":"New process","revenue":248700.0,"unsecured_share":0.0,"overdue_balance":19400.0,"bad_debt":0,"active_accounts":140,"dso_days":28.2,"policy_adoption":100},{"month":23,"label":"M23","phase":"New process","revenue":250100.0,"unsecured_share":0.0,"overdue_balance":21000.0,"bad_debt":0,"active_accounts":140,"dso_days":26.7,"policy_adoption":100},{"month":24,"label":"M24","phase":"New process","revenue":244400.0,"unsecured_share":0.0,"overdue_balance":14800.0,"bad_debt":0,"active_accounts":140,"dso_days":25.7,"policy_adoption":100}],"summary":{"unsecured_before":30.0,"unsecured_after":0.0,"largest_default_before":25000,"largest_default_after":0,"revenue_before":250633,"revenue_after":251083,"dso_before":52,"dso_after":27,"accounts_before":148,"accounts_after":140,"rollout_months":12,"revenue_change_pct":0.2,"accounts_retained_pct":95},"funnel":[{"step":"D+1 \u00b7 Automatic reminder","share":58},{"step":"D+10 \u00b7 Phone call","share":24},{"step":"D+20 \u00b7 Formal notice","share":12},{"step":"D+30 \u00b7 Extrajudicial notice","share":5},{"step":"Unresolved \u00b7 Legal action","share":1}]};
+const M = DATA.monthly, S = DATA.summary;
+let PH = "All";
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const brl = v => "R$ " + d3.format(",.0f")(v).replace(/,/g, ".");
+const brlk = v => "R$ " + (v >= 1000 ? d3.format(".0f")(v / 1000) + "k" : v);
+const tip = document.getElementById("tip");
+function showTip(ev, title, lines){
+  tip.innerHTML = "";
+  const b = document.createElement("b"); b.textContent = title; tip.appendChild(b);
+  lines.forEach(([k, v]) => { const d = document.createElement("div"); const s = document.createElement("span"); s.textContent = k + ": "; d.append(s, document.createTextNode(v)); tip.appendChild(d); });
+  tip.style.opacity = 1;
+  const x = Math.min(ev.clientX + 14, window.innerWidth - tip.offsetWidth - 8), y = Math.max(8, ev.clientY - tip.offsetHeight - 10);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => tip.style.opacity = 0;
+const phaseColor = {"Baseline":"rgba(255,255,255,.05)","Rollout":"rgba(47,107,255,.10)","New process":"rgba(48,194,123,.08)"};
+const ranges = [["Baseline",1,6],["Rollout",7,18],["New process",19,24]];
+
+function frame(el, h, m){
+  el.innerHTML = "";
+  const W = el.clientWidth || 600;
+  const svg = d3.select(el).append("svg").attr("width", W).attr("height", h).attr("role","img");
+  const x = d3.scaleBand().domain(M.map(d => d.month)).range([m.l, W - m.r]).padding(.22);
+  svg.append("g").selectAll("rect").data(ranges).join("rect")
+    .attr("x", d => x(d[1]) - x.step()*x.paddingOuter()/2).attr("y", m.t - 6)
+    .attr("width", d => x(d[2]) + x.bandwidth() - x(d[1]) + x.step()*x.paddingInner())
+    .attr("height", h - m.b - m.t + 6).attr("fill", d => phaseColor[d[0]])
+    .attr("opacity", d => PH === "All" || PH === d[0] ? 1 : .25).attr("rx", 6);
+  if (W > 420) svg.append("g").selectAll("text").data(ranges).join("text").attr("class","axl")
+    .attr("x", d => x(d[1]) + 2).attr("y", m.t + 6).text(d => d[0].toUpperCase()).attr("font-size", 10).attr("letter-spacing",".08em")
+    .attr("opacity", d => PH === "All" || PH === d[0] ? .9 : .3);
+  const step = W < 520 ? 4 : 2;
+  svg.append("g").attr("transform", `translate(0,${h - m.b})`).call(d3.axisBottom(x).tickValues(M.map(d => d.month).filter(v => v % step === 0 || v === 1)).tickFormat(v => "M" + v).tickSize(0).tickPadding(8));
+  return {svg, x, W};
+}
+const dim = d => PH === "All" || PH === d.phase ? 1 : .22;
+
+function drawShare(){
+  const el = document.getElementById("c-share"), h = 280, m = {t:22,r:16,b:28,l:40};
+  const {svg, x, W} = frame(el, h, m);
+  const y = d3.scaleLinear().domain([0, 35]).range([h - m.b, m.t]);
+  svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(v => v + "%").tickSize(-(W - m.l - m.r)));
+  const cx = d => x(d.month) + x.bandwidth()/2;
+  const defs = svg.append("defs"), g = defs.append("linearGradient").attr("id","gShare").attr("x1",0).attr("x2",0).attr("y1",0).attr("y2",1);
+  g.append("stop").attr("offset","0%").attr("stop-color", css("--red")).attr("stop-opacity",.45);
+  g.append("stop").attr("offset","100%").attr("stop-color", css("--blue")).attr("stop-opacity",.03);
+  svg.append("path").datum(M).attr("fill","url(#gShare)").attr("d", d3.area().x(cx).y0(y(0)).y1(d => y(d.unsecured_share)).curve(d3.curveMonotoneX));
+  svg.append("path").datum(M).attr("fill","none").attr("stroke", css("--red2")).attr("stroke-width", 2.5).style("filter","drop-shadow(0 0 6px rgba(227,38,45,.6))")
+    .attr("d", d3.line().x(cx).y(d => y(d.unsecured_share)).curve(d3.curveMonotoneX));
+  svg.append("g").selectAll("circle").data(M).join("circle").attr("cx", cx).attr("cy", d => y(d.unsecured_share)).attr("r", 3.5)
+    .attr("fill", d => d.unsecured_share === 0 ? css("--green") : css("--red2")).attr("opacity", dim);
+  const a = M.find(d => d.month === 18);
+  if (W >= 520) {
+    const ag = svg.append("g").attr("transform", `translate(${cx(a)},${y(0)})`);
+    ag.append("line").attr("y1", 0).attr("y2", -62).attr("stroke", css("--green")).attr("stroke-dasharray","3 3");
+    ag.append("text").attr("y", -68).attr("text-anchor","middle").attr("fill", css("--green")).attr("font-size", 11.5).attr("font-weight", 700).text("Policy fully enforced · 0%");
+  } else {
+    svg.append("text").attr("x", W - m.r - 4).attr("y", m.t + 34).attr("text-anchor","end").attr("fill", css("--green")).attr("font-size", 11).attr("font-weight", 700).text("0% from M18");
+  }
+  const b = M.find(d => d.month === 5);
+  if (W >= 520) svg.append("text").attr("x", cx(b)).attr("y", y(b.unsecured_share) + 26).attr("text-anchor","middle").attr("paint-order","stroke").attr("stroke","#0b1a4a").attr("stroke-width",4).attr("fill","#ffd2d4").attr("font-size", 11.5).attr("font-weight",700).text("~30% on unsecured credit");
+  svg.append("g").selectAll("rect").data(M).join("rect").attr("x", d => x(d.month)).attr("width", x.bandwidth()).attr("y", m.t).attr("height", h - m.t - m.b).attr("fill","transparent")
+    .on("mousemove", (ev, d) => showTip(ev, d.label + " · " + d.phase, [["Unsecured credit", d.unsecured_share + "% of sales"], ["Overdue >30d", brl(d.overdue_balance)]])).on("mouseleave", hideTip);
+}
+
+function drawRev(){
+  const el = document.getElementById("c-rev"), h = 250, m = {t:22,r:44,b:28,l:46};
+  const {svg, x, W} = frame(el, h, m);
+  const y = d3.scaleLinear().domain([0, 300000]).range([h - m.b, m.t]);
+  const y2 = d3.scaleLinear().domain([0, 30000]).range([h - m.b, m.t]);
+  svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(brlk).tickSize(-(W - m.l - m.r)));
+  svg.append("g").attr("transform", `translate(${W - m.r},0)`).call(d3.axisRight(y2).ticks(3).tickFormat(brlk).tickSize(0).tickPadding(6)).selectAll("text").attr("fill", css("--red2"));
+  svg.append("g").selectAll("rect").data(M).join("rect").attr("x", d => x(d.month)).attr("width", x.bandwidth()).attr("y", d => y(d.revenue)).attr("height", d => y(0) - y(d.revenue)).attr("rx", 3)
+    .attr("fill", css("--blue")).attr("opacity", d => .85 * dim(d));
+  const bw = Math.max(3, x.bandwidth() * .35);
+  svg.append("g").selectAll("rect").data(M.filter(d => d.bad_debt > 0)).join("rect").attr("x", d => x(d.month) + x.bandwidth()/2 - bw/2).attr("width", bw).attr("y", d => y2(d.bad_debt)).attr("height", d => y2(0) - y2(d.bad_debt)).attr("rx", 2)
+    .attr("fill", css("--red")).style("filter","drop-shadow(0 0 5px rgba(227,38,45,.8))").attr("opacity", dim);
+  ranges.forEach(([ph, a, b]) => {
+    const rs = M.filter(d => d.phase === ph), avg = d3.mean(rs, d => d.revenue);
+    svg.append("line").attr("x1", x(a)).attr("x2", x(b) + x.bandwidth()).attr("y1", y(avg)).attr("y2", y(avg)).attr("stroke", css("--yellow")).attr("stroke-width", 2).attr("stroke-dasharray","5 4").attr("opacity", PH === "All" || PH === ph ? 1 : .3);
+  });
+  const d4 = M.find(d => d.month === 4);
+  svg.append("text").attr("x", x(4) + x.bandwidth()/2).attr("y", y2(d4.bad_debt) - 8).attr("text-anchor","start").attr("paint-order","stroke").attr("stroke","#0b1a4a").attr("stroke-width",5).attr("fill","#ffd2d4").attr("font-size", 11.5).attr("font-weight",700).text("R$25k single default");
+  svg.append("g").selectAll("rect").data(M).join("rect").attr("x", d => x(d.month)).attr("width", x.bandwidth()).attr("y", m.t).attr("height", h - m.t - m.b).attr("fill","transparent")
+    .on("mousemove", (ev, d) => showTip(ev, d.label + " · " + d.phase, [["Revenue", brl(d.revenue)], ["Bad debt", brl(d.bad_debt)]])).on("mouseleave", hideTip);
+}
+
+function drawOver(){
+  const el = document.getElementById("c-over"), h = 250, m = {t:22,r:10,b:28,l:40};
+  const {svg, x, W} = frame(el, h, m);
+  const y = d3.scaleLinear().domain([0, 80000]).range([h - m.b, m.t]);
+  svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(brlk).tickSize(-(W - m.l - m.r)));
+  const cx = d => x(d.month) + x.bandwidth()/2;
+  const g = svg.append("defs").append("linearGradient").attr("id","gOver").attr("x1",0).attr("x2",0).attr("y1",0).attr("y2",1);
+  g.append("stop").attr("offset","0%").attr("stop-color", css("--blue")).attr("stop-opacity",.6);
+  g.append("stop").attr("offset","100%").attr("stop-color", css("--blue")).attr("stop-opacity",.02);
+  svg.append("path").datum(M).attr("fill","url(#gOver)").attr("d", d3.area().x(cx).y0(y(0)).y1(d => y(d.overdue_balance)).curve(d3.curveMonotoneX));
+  svg.append("path").datum(M).attr("fill","none").attr("stroke","#8fb0ff").attr("stroke-width",2).attr("d", d3.line().x(cx).y(d => y(d.overdue_balance)).curve(d3.curveMonotoneX));
+  svg.append("g").selectAll("rect").data(M).join("rect").attr("x", d => x(d.month)).attr("width", x.bandwidth()).attr("y", m.t).attr("height", h - m.t - m.b).attr("fill","transparent")
+    .on("mousemove", (ev, d) => showTip(ev, d.label + " · " + d.phase, [["Overdue >30 days", brl(d.overdue_balance)], ["DSO", d.dso_days + " days"]])).on("mouseleave", hideTip);
+}
+
+function drawAdopt(){
+  const el = document.getElementById("c-adopt"), h = 180, m = {t:22,r:10,b:28,l:36};
+  const {svg, x, W} = frame(el, h, m);
+  const y = d3.scaleLinear().domain([0, 100]).range([h - m.b, m.t]);
+  svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(3).tickFormat(v => v + "%").tickSize(-(W - m.l - m.r)));
+  const cx = d => x(d.month) + x.bandwidth()/2;
+  svg.append("path").datum(M).attr("fill","none").attr("stroke", css("--green")).attr("stroke-width",2.5).style("filter","drop-shadow(0 0 5px rgba(48,194,123,.6))")
+    .attr("d", d3.line().x(cx).y(d => y(d.policy_adoption)).curve(d3.curveMonotoneX));
+  svg.append("g").selectAll("rect").data(M).join("rect").attr("x", d => x(d.month)).attr("width", x.bandwidth()).attr("y", m.t).attr("height", h - m.t - m.b).attr("fill","transparent")
+    .on("mousemove", (ev, d) => showTip(ev, d.label + " · " + d.phase, [["Credit sales on new rules", d.policy_adoption + "%"], ["Active accounts", d.active_accounts]])).on("mouseleave", hideTip);
+  const mini = document.getElementById("mini"); mini.innerHTML = "";
+  [[S.accounts_retained_pct + "%", "accounts retained"], [S.dso_before + "→" + S.dso_after, "days to get paid (DSO)"]].forEach(([n, k]) => {
+    const d = document.createElement("div"); const a = document.createElement("div"); a.className = "n"; a.textContent = n; const b = document.createElement("div"); b.className = "k"; b.textContent = k; d.append(a, b); mini.appendChild(d);
+  });
+}
+
+const FDESC = {
+  "D+1 · Automatic reminder": "The day after the due date, the customer gets an automatic, friendly reminder with the amount and payment options. Most late payments are simple forgetfulness and end here.",
+  "D+10 · Phone call": "If still unpaid, someone from the team calls. New credit is paused until the invoice is settled.",
+  "D+20 · Formal notice": "A written notice states the debt, the deadline and the next step. Credit stays blocked.",
+  "D+30 · Extrajudicial notice": "The legal step: an extrajudicial notice prepared by the company's legal reference. It formally puts the customer on notice before any lawsuit.",
+  "Unresolved · Legal action": "A very small share goes to legal action. The rule is clear in advance, so it is never a surprise to the customer."
+};
+let fsel = 0;
+function drawFunnel(){
+  const el = document.getElementById("c-funnel"); el.innerHTML = "";
+  const max = d3.max(DATA.funnel, d => d.share);
+  DATA.funnel.forEach((d, i) => {
+    const r = document.createElement("div"); r.className = "frow" + (i === fsel ? " sel" : "");
+    const l = document.createElement("div"); l.className = "fl"; const a = document.createElement("span"); a.textContent = d.step; const b = document.createElement("b"); b.textContent = d.share + "%"; l.append(a, b);
+    const t = document.createElement("div"); t.className = "ft"; const f = document.createElement("div"); f.className = "ff"; f.style.width = (100 * d.share / max) + "%"; t.appendChild(f);
+    r.append(l, t); r.addEventListener("click", () => { fsel = i; drawFunnel(); }); el.appendChild(r);
+  });
+  document.getElementById("fdesc").textContent = FDESC[DATA.funnel[fsel].step];
+}
+
+function spark(el, key, color){
+  const W = el.clientWidth || 200, h = 34;
+  const svg = d3.select(el).append("svg").attr("width", W).attr("height", h);
+  const x = d3.scaleLinear().domain([1, 24]).range([2, W - 2]);
+  const y = d3.scaleLinear().domain(d3.extent(M, d => d[key])).nice().range([h - 3, 3]);
+  svg.append("path").datum(M).attr("fill","none").attr("stroke", color).attr("stroke-width", 1.8).attr("d", d3.line().x(d => x(d.month)).y(d => y(d[key])).curve(d3.curveMonotoneX));
+}
+function drawKpis(){
+  const el = document.getElementById("kpis"); el.innerHTML = "";
+  const items = [
+    {l:"Unsecured credit sales", from:S.unsecured_before + "%", to:"0%", s:"of monthly sales", accent:"var(--red)", key:"unsecured_share", c:css("--red2"), badge:["−100%","good"]},
+    {l:"Largest single default", from:"R$25k", to:"R$0", s:"after the new policy", accent:"var(--red)", key:"bad_debt", c:css("--red2")},
+    {l:"Average monthly revenue", from:null, to:(S.revenue_change_pct >= 0 ? "+" : "") + S.revenue_change_pct + "%", s:"after vs. before · did not fall", accent:"var(--yellow)", key:"revenue", c:css("--yellow"), badge:["stable","warn"]},
+    {l:"Days to get paid (DSO)", from:S.dso_before, to:S.dso_after, s:"days · illustrative", accent:"var(--blue)", key:"dso_days", c:"#8fb0ff"},
+    {l:"Customer accounts retained", from:null, to:S.accounts_retained_pct + "%", s:"a few customers left", accent:"var(--green)", key:"active_accounts", c:css("--green")}
+  ];
+  items.forEach(it => {
+    const k = document.createElement("div"); k.className = "kpi"; k.style.setProperty("--accent", it.accent);
+    const l = document.createElement("div"); l.className = "l"; l.textContent = it.l;
+    const v = document.createElement("div"); v.className = "v";
+    if (it.from !== null){ const f = document.createElement("span"); f.className = "from"; f.textContent = it.from; const a = document.createElement("span"); a.className = "arrow"; a.textContent = "→"; v.append(f, a); }
+    const t = document.createElement("span"); t.className = "to"; t.textContent = it.to; v.appendChild(t);
+    if (it.badge){ const b = document.createElement("span"); b.className = "badge " + it.badge[1]; b.textContent = it.badge[0]; v.appendChild(b); }
+    const s = document.createElement("div"); s.className = "s"; s.textContent = it.s;
+    const sp = document.createElement("div");
+    k.append(l, v, s, sp); el.appendChild(k); spark(sp, it.key, it.c);
+  });
+}
+
+function drawAll(){ drawKpis(); drawShare(); drawRev(); drawOver(); drawAdopt(); drawFunnel(); }
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  PH = b.dataset.ph; document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b)); drawAll();
+}));
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawAll, 120); });
+drawAll();
+</script>
+</body>
+</html>

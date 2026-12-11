@@ -1,0 +1,329 @@
+{
+ "monthly": [
+  {
+   "month": 1,
+   "label": "M1",
+   "phase": "Baseline",
+   "revenue": 240300.0,
+   "unsecured_share": 29.5,
+   "overdue_balance": 66300.0,
+   "bad_debt": 1000.0,
+   "active_accounts": 148,
+   "dso_days": 52.1,
+   "policy_adoption": 0
+  },
+  {
+   "month": 2,
+   "label": "M2",
+   "phase": "Baseline",
+   "revenue": 247300.0,
+   "unsecured_share": 29.2,
+   "overdue_balance": 64700.0,
+   "bad_debt": 900.0,
+   "active_accounts": 148,
+   "dso_days": 51.8,
+   "policy_adoption": 0
+  },
+  {
+   "month": 3,
+   "label": "M3",
+   "phase": "Baseline",
+   "revenue": 247400.0,
+   "unsecured_share": 29.3,
+   "overdue_balance": 64200.0,
+   "bad_debt": 3000.0,
+   "active_accounts": 148,
+   "dso_days": 50.9,
+   "policy_adoption": 0
+  },
+  {
+   "month": 4,
+   "label": "M4",
+   "phase": "Baseline",
+   "revenue": 255100.0,
+   "unsecured_share": 30.9,
+   "overdue_balance": 71000.0,
+   "bad_debt": 25000,
+   "active_accounts": 148,
+   "dso_days": 52.2,
+   "policy_adoption": 0
+  },
+  {
+   "month": 5,
+   "label": "M5",
+   "phase": "Baseline",
+   "revenue": 260300.0,
+   "unsecured_share": 31.9,
+   "overdue_balance": 65500.0,
+   "bad_debt": 3300.0,
+   "active_accounts": 148,
+   "dso_days": 51.4,
+   "policy_adoption": 0
+  },
+  {
+   "month": 6,
+   "label": "M6",
+   "phase": "Baseline",
+   "revenue": 253400.0,
+   "unsecured_share": 29.4,
+   "overdue_balance": 63400.0,
+   "bad_debt": 2900.0,
+   "active_accounts": 148,
+   "dso_days": 51.0,
+   "policy_adoption": 0
+  },
+  {
+   "month": 7,
+   "label": "M7",
+   "phase": "Rollout",
+   "revenue": 260500.0,
+   "unsecured_share": 27.4,
+   "overdue_balance": 60900.0,
+   "bad_debt": 2100.0,
+   "active_accounts": 147,
+   "dso_days": 48.6,
+   "policy_adoption": 12
+  },
+  {
+   "month": 8,
+   "label": "M8",
+   "phase": "Rollout",
+   "revenue": 246600.0,
+   "unsecured_share": 24.7,
+   "overdue_balance": 56900.0,
+   "bad_debt": 1400.0,
+   "active_accounts": 147,
+   "dso_days": 48.1,
+   "policy_adoption": 23
+  },
+  {
+   "month": 9,
+   "label": "M9",
+   "phase": "Rollout",
+   "revenue": 242200.0,
+   "unsecured_share": 22.1,
+   "overdue_balance": 55000.0,
+   "bad_debt": 1100.0,
+   "active_accounts": 146,
+   "dso_days": 46.0,
+   "policy_adoption": 31
+  },
+  {
+   "month": 10,
+   "label": "M10",
+   "phase": "Rollout",
+   "revenue": 248800.0,
+   "unsecured_share": 19.3,
+   "overdue_balance": 47100.0,
+   "bad_debt": 2200.0,
+   "active_accounts": 145,
+   "dso_days": 42.5,
+   "policy_adoption": 39
+  },
+  {
+   "month": 11,
+   "label": "M11",
+   "phase": "Rollout",
+   "revenue": 244800.0,
+   "unsecured_share": 15.4,
+   "overdue_balance": 42600.0,
+   "bad_debt": 500.0,
+   "active_accounts": 145,
+   "dso_days": 42.1,
+   "policy_adoption": 49
+  },
+  {
+   "month": 12,
+   "label": "M12",
+   "phase": "Rollout",
+   "revenue": 243000.0,
+   "unsecured_share": 14.3,
+   "overdue_balance": 39300.0,
+   "bad_debt": 1300.0,
+   "active_accounts": 144,
+   "dso_days": 39.8,
+   "policy_adoption": 55
+  },
+  {
+   "month": 13,
+   "label": "M13",
+   "phase": "Rollout",
+   "revenue": 245300.0,
+   "unsecured_share": 11.6,
+   "overdue_balance": 40200.0,
+   "bad_debt": 800.0,
+   "active_accounts": 143,
+   "dso_days": 37.9,
+   "policy_adoption": 60
+  },
+  {
+   "month": 14,
+   "label": "M14",
+   "phase": "Rollout",
+   "revenue": 256600.0,
+   "unsecured_share": 8.8,
+   "overdue_balance": 36000.0,
+   "bad_debt": 900.0,
+   "active_accounts": 143,
+   "dso_days": 34.7,
+   "policy_adoption": 70
+  },
+  {
+   "month": 15,
+   "label": "M15",
+   "phase": "Rollout",
+   "revenue": 262300.0,
+   "unsecured_share": 5.1,
+   "overdue_balance": 25900.0,
+   "bad_debt": 200.0,
+   "active_accounts": 142,
+   "dso_days": 32.1,
+   "policy_adoption": 76
+  },
+  {
+   "month": 16,
+   "label": "M16",
+   "phase": "Rollout",
+   "revenue": 269100.0,
+   "unsecured_share": 3.1,
+   "overdue_balance": 20900.0,
+   "bad_debt": 200.0,
+   "active_accounts": 141,
+   "dso_days": 32.3,
+   "policy_adoption": 84
+  },
+  {
+   "month": 17,
+   "label": "M17",
+   "phase": "Rollout",
+   "revenue": 264000.0,
+   "unsecured_share": 1.8,
+   "overdue_balance": 24000.0,
+   "bad_debt": 200.0,
+   "active_accounts": 141,
+   "dso_days": 30.2,
+   "policy_adoption": 94
+  },
+  {
+   "month": 18,
+   "label": "M18",
+   "phase": "Rollout",
+   "revenue": 261600.0,
+   "unsecured_share": 0.0,
+   "overdue_balance": 21100.0,
+   "bad_debt": 0,
+   "active_accounts": 140,
+   "dso_days": 26.0,
+   "policy_adoption": 100
+  },
+  {
+   "month": 19,
+   "label": "M19",
+   "phase": "New process",
+   "revenue": 258300.0,
+   "unsecured_share": 0.0,
+   "overdue_balance": 15900.0,
+   "bad_debt": 0,
+   "active_accounts": 140,
+   "dso_days": 27.3,
+   "policy_adoption": 100
+  },
+  {
+   "month": 20,
+   "label": "M20",
+   "phase": "New process",
+   "revenue": 252600.0,
+   "unsecured_share": 0.0,
+   "overdue_balance": 14000.0,
+   "bad_debt": 0,
+   "active_accounts": 140,
+   "dso_days": 26.6,
+   "policy_adoption": 100
+  },
+  {
+   "month": 21,
+   "label": "M21",
+   "phase": "New process",
+   "revenue": 252400.0,
+   "unsecured_share": 0.0,
+   "overdue_balance": 21600.0,
+   "bad_debt": 0,
+   "active_accounts": 140,
+   "dso_days": 27.0,
+   "policy_adoption": 100
+  },
+  {
+   "month": 22,
+   "label": "M22",
+   "phase": "New process",
+   "revenue": 248700.0,
+   "unsecured_share": 0.0,
+   "overdue_balance": 19400.0,
+   "bad_debt": 0,
+   "active_accounts": 140,
+   "dso_days": 28.2,
+   "policy_adoption": 100
+  },
+  {
+   "month": 23,
+   "label": "M23",
+   "phase": "New process",
+   "revenue": 250100.0,
+   "unsecured_share": 0.0,
+   "overdue_balance": 21000.0,
+   "bad_debt": 0,
+   "active_accounts": 140,
+   "dso_days": 26.7,
+   "policy_adoption": 100
+  },
+  {
+   "month": 24,
+   "label": "M24",
+   "phase": "New process",
+   "revenue": 244400.0,
+   "unsecured_share": 0.0,
+   "overdue_balance": 14800.0,
+   "bad_debt": 0,
+   "active_accounts": 140,
+   "dso_days": 25.7,
+   "policy_adoption": 100
+  }
+ ],
+ "summary": {
+  "unsecured_before": 30.0,
+  "unsecured_after": 0.0,
+  "largest_default_before": 25000,
+  "largest_default_after": 0,
+  "revenue_before": 250633,
+  "revenue_after": 251083,
+  "dso_before": 52,
+  "dso_after": 27,
+  "accounts_before": 148,
+  "accounts_after": 140,
+  "rollout_months": 12,
+  "revenue_change_pct": 0.2,
+  "accounts_retained_pct": 95
+ },
+ "funnel": [
+  {
+   "step": "D+1 \u00b7 Automatic reminder",
+   "share": 58
+  },
+  {
+   "step": "D+10 \u00b7 Phone call",
+   "share": 24
+  },
+  {
+   "step": "D+20 \u00b7 Formal notice",
+   "share": 12
+  },
+  {
+   "step": "D+30 \u00b7 Extrajudicial notice",
+   "share": 5
+  },
+  {
+   "step": "Unresolved \u00b7 Legal action",
+   "share": 1
+  }
+ ]
+}
